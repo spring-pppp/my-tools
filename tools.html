@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="工具箱">
+    <title>实用工具箱</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            min-height: 100vh;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 16px 16px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header h1 { font-size: 20px; font-weight: 600; }
+        .header .subtitle { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+        .page { display: none; }
+        .page.active { display: block; }
+        .tool-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 16px;
+        }
+        .tool-card {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 8px;
+            text-align: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .tool-card:active { transform: scale(0.95); }
+        .tool-icon { font-size: 32px; margin-bottom: 8px; }
+        .tool-name { font-size: 13px; color: #555; }
+        .back-btn {
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            background: none; border: none; color: white; font-size: 16px; cursor: pointer; padding: 4px 8px;
+        }
+        .sub-header { position: relative; text-align: center; }
+        .sub-header h1 { font-size: 18px; }
+        .calc-container { padding: 16px; }
+        .input-group {
+            background: white; border-radius: 12px; padding: 16px;
+            margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .input-group label { display: block; font-size: 14px; color: #666; margin-bottom: 6px; }
+        .input-group input {
+            width: 100%; border: 1px solid #e0e0e0; border-radius: 8px;
+            padding: 10px 12px; font-size: 16px; outline: none; -webkit-appearance: none; appearance: none;
+        }
+        .input-group input:focus { border-color: #667eea; }
+        .calc-btn {
+            width: 100%; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; border: none; border-radius: 12px; padding: 14px;
+            font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 16px;
+        }
+        .calc-btn:active { opacity: 0.85; }
+        .result-card {
+            background: white; border-radius: 12px; padding: 16px;
+            margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+        }
+        .result-card h3 {
+            font-size: 15px; color: #667eea; margin-bottom: 10px;
+            padding-bottom: 8px; border-bottom: 1px solid #f0f0f0;
+        }
+        .result-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+        .result-row .label { color: #888; }
+        .result-row .value { color: #333; font-weight: 500; }
+        .recommend-box {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white; border-radius: 12px; padding: 14px 16px;
+            font-size: 14px; line-height: 1.6; margin-bottom: 16px; text-align: center;
+        }
+        #resultSection { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="homePage" class="page active">
+    <div class="header">
+        <h1>实用工具箱</h1>
+        <div class="subtitle">常用小工具，随手可用</div>
+    </div>
+    <div class="tool-grid">
+        <div class="tool-card" onclick="showPage('loanPage')">
+            <div class="tool-icon">🏦</div>
+            <div class="tool-name">贷款计算</div>
+        </div>
+        <div class="tool-card" style="opacity:0.4;">
+            <div class="tool-icon">📐</div>
+            <div class="tool-name">敬请期待</div>
+        </div>
+        <div class="tool-card" style="opacity:0.4;">
+            <div class="tool-icon">🔧</div>
+            <div class="tool-name">敬请期待</div>
+        </div>
+    </div>
+</div>
+
+<div id="loanPage" class="page">
+    <div class="header sub-header">
+        <button class="back-btn" onclick="showPage('homePage')">← 返回</button>
+        <h1>贷款利息计算器</h1>
+    </div>
+    <div class="calc-container">
+        <div class="input-group">
+            <label>贷款金额（元）</label>
+            <input type="number" id="loanAmount" placeholder="请输入贷款金额" inputmode="decimal">
+        </div>
+        <div class="input-group">
+            <label>年利率（%）</label>
+            <input type="number" id="annualRate" placeholder="请输入年利率，如 4.35" inputmode="decimal" step="0.01">
+        </div>
+        <div class="input-group">
+            <label>贷款年限（年）</label>
+            <input type="number" id="loanYears" placeholder="请输入贷款年限" inputmode="numeric">
+        </div>
+        <button class="calc-btn" onclick="calculateLoan()">计算并推荐最优方案</button>
+
+        <div id="resultSection">
+            <div class="result-card">
+                <h3>📋 贷款基本信息</h3>
+                <div class="result-row"><span class="label">贷款金额</span><span class="value" id="rAmount"></span></div>
+                <div class="result-row"><span class="label">年利率</span><span class="value" id="rRate"></span></div>
+                <div class="result-row"><span class="label">贷款期限</span><span class="value" id="rTerm"></span></div>
+            </div>
+            <div class="result-card">
+                <h3>📊 等额本息</h3>
+                <div class="result-row"><span class="label">每月还款</span><span class="value" id="r1Monthly"></span></div>
+                <div class="result-row"><span class="label">总还款额</span><span class="value" id="r1Total"></span></div>
+                <div class="result-row"><span class="label">总利息</span><span class="value" id="r1Interest"></span></div>
+            </div>
+            <div class="result-card">
+                <h3>📉 等额本金</h3>
+                <div class="result-row"><span class="label">首月还款</span><span class="value" id="r2First"></span></div>
+                <div class="result-row"><span class="label">每月递减</span><span class="value" id="r2Decrease"></span></div>
+                <div class="result-row"><span class="label">总还款额</span><span class="value" id="r2Total"></span></div>
+                <div class="result-row"><span class="label">总利息</span><span class="value" id="r2Interest"></span></div>
+            </div>
+            <div class="result-card">
+                <h3>💰 先息后本</h3>
+                <div class="result-row"><span class="label">每月还息</span><span class="value" id="r3Monthly"></span></div>
+                <div class="result-row"><span class="label">到期还本</span><span class="value" id="r3Principal"></span></div>
+                <div class="result-row"><span class="label">总还款额</span><span class="value" id="r3Total"></span></div>
+                <div class="result-row"><span class="label">总利息</span><span class="value" id="r3Interest"></span></div>
+            </div>
+            <div id="recommendBox" class="recommend-box"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showPage(pageId) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+function fmt(n) {
+    return n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function calculateLoan() {
+    const amount = parseFloat(document.getElementById('loanAmount').value);
+    const rate = parseFloat(document.getElementById('annualRate').value);
+    const years = parseInt(document.getElementById('loanYears').value);
+
+    if (!amount || amount <= 0) return alert('请输入有效的贷款金额');
+    if (!rate || rate <= 0 || rate > 100) return alert('年利率需在0~100之间');
+    if (!years || years <= 0 || years > 50) return alert('贷款年限需在1~50之间');
+
+    const months = years * 12;
+    const monthlyRate = rate / 12 / 100;
+
+    let epiMonthly, epiInterest;
+    if (monthlyRate === 0) {
+        epiMonthly = amount / months;
+        epiInterest = 0;
+    } else {
+        epiMonthly = amount * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1);
+        epiInterest = epiMonthly * months - amount;
+    }
+    const epiTotal = amount + epiInterest;
+
+    const epPrincipal = amount / months;
+    const epInterest = (months + 1) * amount * monthlyRate / 2;
+    const epFirst = epPrincipal + amount * monthlyRate;
+    const epDecrease = epPrincipal * monthlyRate;
+    const epTotal = amount + epInterest;
+
+    const ifMonthly = amount * monthlyRate;
+    const ifInterest = amount * rate * years / 100;
+    const ifTotal = amount + ifInterest;
+
+    document.getElementById('rAmount').textContent = fmt(amount) + ' 元';
+    document.getElementById('rRate').textContent = rate.toFixed(2) + ' %';
+    document.getElementById('rTerm').textContent = years + ' 年（' + months + ' 个月）';
+
+    document.getElementById('r1Monthly').textContent = fmt(epiMonthly) + ' 元';
+    document.getElementById('r1Total').textContent = fmt(epiTotal) + ' 元';
+    document.getElementById('r1Interest').textContent = fmt(epiInterest) + ' 元';
+
+    document.getElementById('r2First').textContent = fmt(epFirst) + ' 元';
+    document.getElementById('r2Decrease').textContent = fmt(epDecrease) + ' 元';
+    document.getElementById('r2Total').textContent = fmt(epTotal) + ' 元';
+    document.getElementById('r2Interest').textContent = fmt(epInterest) + ' 元';
+
+    document.getElementById('r3Monthly').textContent = fmt(ifMonthly) + ' 元';
+    document.getElementById('r3Principal').textContent = fmt(amount) + ' 元';
+    document.getElementById('r3Total').textContent = fmt(ifTotal) + ' 元';
+    document.getElementById('r3Interest').textContent = fmt(ifInterest) + ' 元';
+
+    const plans = [
+        { name: '等额本金', interest: epInterest },
+        { name: '等额本息', interest: epiInterest },
+        { name: '先息后本', interest: ifInterest }
+    ];
+    plans.sort((a, b) => a.interest - b.interest);
+    const diff = plans[1].interest - plans[0].interest;
+    document.getElementById('recommendBox').textContent =
+        '✅ 推荐方案：' + plans[0].name +
+        '（总利息最低，为 ' + fmt(plans[0].interest) + ' 元，比第二名少付 ' + fmt(diff) + ' 元）';
+
+    document.getElementById('resultSection').style.display = 'block';
+    document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
